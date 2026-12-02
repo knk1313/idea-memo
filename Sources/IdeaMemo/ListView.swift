@@ -1,4 +1,5 @@
 import SwiftUI
+import MacSettingsUI
 
 struct IdeaListView: View {
     @ObservedObject var store: IdeaStore
@@ -25,8 +26,7 @@ struct IdeaListView: View {
     var body: some View {
         HSplitView {
             VStack(spacing: 0) {
-                TextField("検索", text: $query)
-                    .textFieldStyle(.roundedBorder)
+                SearchField(placeholder: "検索", text: $query)
                     .padding(10)
                 List(filtered, selection: $selection) { memo in
                     MemoRow(memo: memo, isChecked: checked.contains(memo.id)) {
@@ -49,40 +49,32 @@ struct IdeaListView: View {
                 .onDeleteCommand(perform: requestDeleteFromKeyboard)
 
                 if !checked.isEmpty {
-                    Divider()
-                    HStack(spacing: 10) {
-                        Text("\(checked.count)件を選択中").font(.callout)
-                        Spacer()
-                        Button(checked.count == filtered.count ? "選択を解除" : "すべて選択") {
-                            if checked.count == filtered.count { checked.removeAll() }
-                            else { checked = Set(filtered.map(\.id)) }
+                    SettingsCard {
+                        SettingsRow(title: "\(checked.count)件を選択中") {
+                            Button(checked.count == filtered.count ? "選択を解除" : "すべて選択") {
+                                if checked.count == filtered.count { checked.removeAll() }
+                                else { checked = Set(filtered.map(\.id)) }
+                            }
+                            .buttonStyle(.settings)
+                            Button("削除") {
+                                pendingDelete = store.memos.filter { checked.contains($0.id) }
+                            }
+                            .buttonStyle(.settingsDestructive)
                         }
-                        .buttonStyle(.link)
-                        Button(role: .destructive) {
-                            pendingDelete = store.memos.filter { checked.contains($0.id) }
-                        } label: {
-                            Label("削除", systemImage: "trash")
-                        }
-                        .buttonStyle(.borderedProminent).tint(.red).controlSize(.small)
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 8)
+                    .padding(.horizontal, 10).padding(.top, 8)
                 }
 
-                Divider()
-                HStack(spacing: 6) {
-                    Image(systemName: "folder").foregroundStyle(.secondary)
-                    Text(store.rootURL.path.replacingOccurrences(
-                        of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~"))
-                        .lineLimit(1).truncationMode(.middle)
-                        .help(store.rootURL.path)
-                    Spacer()
-                    Button("変更…") {
-                        NotificationCenter.default.post(name: .changeStorage, object: nil)
+                SettingsCard {
+                    SettingsRow(icon: "folder", title: displayPath(store.rootURL), truncation: .middle) {
+                        Button("変更…") {
+                            NotificationCenter.default.post(name: .changeStorage, object: nil)
+                        }
+                        .buttonStyle(.settings)
                     }
-                    .buttonStyle(.link)
+                    .help(store.rootURL.path)
                 }
-                .font(.caption)
-                .padding(.horizontal, 10).padding(.vertical, 7)
+                .padding(10)
             }
             .frame(minWidth: 240, idealWidth: 290, maxWidth: 400)
 
@@ -131,6 +123,11 @@ struct IdeaListView: View {
         }
     }
 
+    /// ホームフォルダーを「~」に置き換えた表示用のパス
+    private func displayPath(_ url: URL) -> String {
+        url.path.replacingOccurrences(of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~")
+    }
+
     private func fixSelection() {
         if selection == nil || !filtered.contains(where: { $0.id == selection }) {
             selection = filtered.first?.id
@@ -145,14 +142,8 @@ private struct MemoRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Button(action: toggle) {
-                Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 15))
-                    .foregroundStyle(isChecked ? Color.accentColor : Color.secondary.opacity(0.6))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 1)
-            .help(isChecked ? "選択を外す" : "選択する")
+            CheckCircle(isOn: isChecked, action: toggle)
+                .padding(.top, 1)
             rowContent
         }
     }
@@ -196,7 +187,7 @@ private struct MemoDetailView: View {
                 Button(action: onDelete) { Image(systemName: "trash") }
                     .help("削除（一覧で Delete キーでも）")
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.settingsIcon)
             .padding(.horizontal, 20).padding(.vertical, 10)
             Divider()
 

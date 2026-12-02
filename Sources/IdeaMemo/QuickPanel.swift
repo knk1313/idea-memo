@@ -1,4 +1,5 @@
 import AppKit
+import MacSettingsUI
 import SwiftUI
 
 /// Spotlight のように画面中央に浮かぶ入力パネル
@@ -121,10 +122,10 @@ struct QuickInputView: View {
                     .frame(height: QuickPanel.clampTextHeight(textHeight))
             }
             HStack(spacing: 14) {
-                hint("⏎", "保存")
-                hint("⌃⏎ / ⇧⏎", "改行")
-                hint("⌘L", "メモ一覧")
-                hint("esc", "閉じる")
+                KeyHint(key: "⏎", label: "保存")
+                KeyHint(key: "⌃⏎ / ⇧⏎", label: "改行")
+                KeyHint(key: "⌘L", label: "メモ一覧")
+                KeyHint(key: "esc", label: "閉じる")
                 Spacer()
             }
             .font(.caption)
@@ -137,16 +138,6 @@ struct QuickInputView: View {
             savedFlash = false
             focusToken += 1
         }
-    }
-
-    private func hint(_ key: String, _ label: String) -> some View {
-        HStack(spacing: 4) {
-            Text(key)
-                .padding(.horizontal, 5).padding(.vertical, 1)
-                .background(.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
-            Text(label)
-        }
-        .foregroundStyle(.secondary)
     }
 
     private func save() {
