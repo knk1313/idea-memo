@@ -166,6 +166,8 @@ private struct MemoDetailView: View {
     var onDelete: () -> Void
     @State private var draft = ""
     @State private var saveTask: Task<Void, Never>?
+    /// 保存できなかったときの理由。出ている間、編集中の文は draft に残っている
+    @State private var saveError: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -191,6 +193,15 @@ private struct MemoDetailView: View {
             .padding(.horizontal, 20).padding(.vertical, 10)
             Divider()
 
+            if let saveError {
+                Label("保存できませんでした：\(saveError)", systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20).padding(.vertical, 8)
+                Divider()
+            }
+
             if editing {
                 MemoTextView(text: $draft, font: .systemFont(ofSize: 15), focusToken: 1)
                     .frame(maxWidth: 760)
@@ -206,7 +217,14 @@ private struct MemoDetailView: View {
                                 .font(.system(size: 15))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
-                            MarkdownView(source: memo.body) { line in store.toggleTask(memo.id, line: line) }
+                            MarkdownView(source: memo.body) { line in
+                                do {
+                                    try store.toggleTask(memo.id, line: line)
+                                    saveError = nil
+                                } catch {
+                                    saveError = error.localizedDescription
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, 5).padding(.vertical, 2)
@@ -219,7 +237,7 @@ private struct MemoDetailView: View {
         .onAppear { draft = memo.body }
         .onChange(of: memo.body) { if !editing { draft = memo.body } }
         .onChange(of: editing) { if !editing { saveNow() } }
-        .onDisappear(perform: saveNow)
+        .onDisappear(perform: saveOnLeave)
     }
 
     private func scheduleSave() {
@@ -230,8 +248,32 @@ private struct MemoDetailView: View {
         }
     }
 
-    private func saveNow() {
+    /// 保存できなければ、その理由を返す
+    @discardableResult
+    private func saveNow() -> String? {
         saveTask?.cancel()
-        store.update(memo.id, body: draft)
+        do {
+            try store.update(memo.id, body: draft)
+        } catch {
+            saveError = error.localizedDescription
+            return error.localizedDescription
+        }
+        saveError = nil
+        return nil
+    }
+
+    /// 画面を離れるときに保存できなければ、書いた文が消えないようクリップボードに移して知らせる
+    private func saveOnLeave() {
+        guard let message = saveNow() else { return }
+        let text = draft
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        DispatchQueue.main.async {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = "メモを保存できませんでした"
+            alert.informativeText = message + "\n書いた内容はクリップボードにコピーしました。"
+            alert.runModal()
+        }
     }
 }

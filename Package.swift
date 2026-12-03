@@ -12,6 +12,10 @@ let package = Package(
         .executableTarget(
             name: "IdeaMemo",
             dependencies: [.product(name: "MacSettingsUI", package: "mac-settings-ui")],
-            path: "Sources/IdeaMemo")
+            path: "Sources/IdeaMemo"),
+        .testTarget(
+            name: "IdeaMemoTests",
+            dependencies: ["IdeaMemo"],
+            path: "Tests/IdeaMemoTests")
     ]
 )
