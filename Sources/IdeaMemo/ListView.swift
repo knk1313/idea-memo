@@ -85,7 +85,7 @@ struct IdeaListView: View {
                 } else {
                     ContentUnavailableView(store.memos.isEmpty ? "まだメモがありません" : "メモを選んでください",
                                            systemImage: "lightbulb",
-                                           description: Text("⌃⌘Space か ⌘N でどこからでも書けます"))
+                                           description: Text("⌃⌥Space か ⌘N でどこからでも書けます"))
                 }
             }
             .frame(minWidth: 400, maxWidth: .infinity, maxHeight: .infinity)

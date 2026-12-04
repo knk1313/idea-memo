@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "lightbulb", accessibilityDescription: "IdeaMemo")
         let menu = NSMenu()
-        menu.addItem(item("メモする  (⌃⌘Space)", #selector(showPanel)))
+        menu.addItem(item("メモする  (⌃⌥Space)", #selector(showPanel)))
         menu.addItem(item("メモ一覧", #selector(showList), "l"))
         menu.addItem(.separator())
         menu.addItem(item("保存先を変更…", #selector(changeStorage)))
@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(withTitle: "終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
 
-        // ⌃⌘Space
+        // ⌃⌥Space
         // ⌃⏎ は macOS の「コンテキストメニューを表示」に取られるので、先に受け取って改行にする
         ctrlReturnMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let isReturn = event.keyCode == UInt16(kVK_Return) || event.keyCode == UInt16(kVK_ANSI_KeypadEnter)
@@ -43,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             MainActor.assumeIsolated { self?.changeStorage() }
         }
 
-        hotKey = HotKey(keyCode: UInt32(kVK_Space), modifiers: UInt32(cmdKey | controlKey)) { [weak self] in
+        hotKey = HotKey(keyCode: UInt32(kVK_Space), modifiers: UInt32(optionKey | controlKey)) { [weak self] in
             Task { @MainActor in self?.togglePanel() }
         }
     }
