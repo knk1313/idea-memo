@@ -10,7 +10,7 @@ A menu bar memo app for macOS. Each memo is saved as its own Markdown file, so y
 
 ## Features
 
-- Open the input panel from anywhere with ⌃⌘Space
+- Open the input panel from anywhere with ⌃⌥Space
 - Markdown you type in the input panel is styled as you write
 - Each memo is saved as a separate Markdown file, and metadata such as creation time is kept in `index.json`
 - Search, preview, edit, and delete memos in the memo list
@@ -56,7 +56,7 @@ The app is signed ad hoc by `build.sh`. That is enough to run a build you made y
 
 ### Writing a memo
 
-Press ⌃⌘Space to open the input panel. The following keys work in the panel:
+Press ⌃⌥Space to open the input panel. The following keys work in the panel:
 
 | Key | Action |
 | --- | --- |
