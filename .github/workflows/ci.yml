@@ -23,3 +23,5 @@ jobs:
       - run: swift --version
       # ビルド（型の検査を含む）
       - run: swift build -c release
+      # メモの読み書きのテスト
+      - run: swift test

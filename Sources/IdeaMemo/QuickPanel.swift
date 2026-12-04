@@ -104,6 +104,8 @@ struct QuickInputView: View {
     var onTextHeight: (CGFloat) -> Void
     @State private var text = ""
     @State private var savedFlash = false
+    /// 保存できなかったときの理由。出ている間は書いた文を消さずに残す
+    @State private var saveError: String?
     @State private var focusToken = 0
     @State private var textHeight: CGFloat = 28
 
@@ -121,6 +123,12 @@ struct QuickInputView: View {
                              onHeightChange: { textHeight = $0; onTextHeight($0) })
                     .frame(height: QuickPanel.clampTextHeight(textHeight))
             }
+            if let saveError {
+                Label("保存できませんでした：\(saveError)", systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 14) {
                 KeyHint(key: "⏎", label: "保存")
                 KeyHint(key: "⌃⏎ / ⇧⏎", label: "改行")
@@ -136,12 +144,19 @@ struct QuickInputView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         .onReceive(NotificationCenter.default.publisher(for: .quickPanelWillShow)) { _ in
             savedFlash = false
+            saveError = nil
             focusToken += 1
         }
     }
 
     private func save() {
-        guard store.add(text) != nil else { return }
+        do {
+            guard try store.add(text) != nil else { return }
+        } catch {
+            saveError = error.localizedDescription
+            return
+        }
+        saveError = nil
         text = ""
         savedFlash = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismiss() }

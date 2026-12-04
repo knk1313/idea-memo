@@ -18,6 +18,7 @@
 | 用途 | コマンド |
 | --- | --- |
 | ビルド（型の検査を含む） | `swift build` |
+| テスト | `swift test` |
 | アプリ（`IdeaMemo.app`）を作る | `./build.sh` |
 | 起動 | `open IdeaMemo.app` |
 | `/Applications`に入れ替えて起動し直す | `./build.sh --install` |

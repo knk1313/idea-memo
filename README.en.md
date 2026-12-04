@@ -112,6 +112,8 @@ storage-folder/
 
 If you edit or add files in `notes/` with another editor, IdeaMemo reloads them the next time you open the memo list.
 
+If a file can't be written, IdeaMemo shows the error in red and keeps what you wrote. If saving fails when you leave a memo you were editing, your text is copied to the clipboard.
+
 ## Tech stack and directory layout
 
 IdeaMemo is written in Swift and SwiftUI, and uses AppKit for the menu bar and windows. The global shortcut that opens the input panel is registered with Carbon's `RegisterEventHotKey`, which does not require Accessibility permission.
@@ -130,3 +132,5 @@ IdeaMemo is written in Swift and SwiftUI, and uses AppKit for the menu bar and w
     ├── ListView.swift        # The memo list
     └── Store.swift           # Reading and writing memos, moving the storage folder
 ```
+
+Tests for reading and writing memos are in `Tests/IdeaMemoTests/`. Run them with `swift test`.

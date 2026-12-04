@@ -34,16 +34,23 @@ final class IdeaStore: ObservableObject {
     private static let rootKey = "rootPath"
 
     /// 保存先のフォルダ。中に notes/ と index.json を置く
-    @Published private(set) var rootURL: URL = {
-        if let p = UserDefaults.standard.string(forKey: rootKey) { return URL(fileURLWithPath: p, isDirectory: true) }
-        return defaultRoot
-    }()
+    @Published private(set) var rootURL: URL
     var notesURL: URL { rootURL.appendingPathComponent("notes", isDirectory: true) }
     var indexURL: URL { rootURL.appendingPathComponent("index.json") }
 
     private let fm = FileManager.default
+    /// ideas.json から移しきれなかった起動では、index.json を書かない
+    private var legacyMigrationFailed = false
 
-    init() {
+    /// root を渡すと、記録してある保存先の代わりにそこを使う（テスト用）
+    init(root: URL? = nil) {
+        if let root {
+            rootURL = root
+        } else if let p = UserDefaults.standard.string(forKey: Self.rootKey) {
+            rootURL = URL(fileURLWithPath: p, isDirectory: true)
+        } else {
+            rootURL = Self.defaultRoot
+        }
         try? fm.createDirectory(at: notesURL, withIntermediateDirectories: true)
         migrateLegacy()
         reload()
@@ -81,26 +88,30 @@ final class IdeaStore: ObservableObject {
 
     // MARK: 変更
 
+    /// 新しいメモを書き出す。書き出せなかったときは一覧に足さずにエラーを投げる
     @discardableResult
-    func add(_ text: String) -> Memo? {
+    func add(_ text: String) throws -> Memo? {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return nil }
         let now = Date()
         let title = MemoText.title(of: body)
         let memo = Memo(file: uniqueFileName(date: now, title: title), title: title,
                         createdAt: now, updatedAt: now, body: body)
-        write(memo)
+        try write(memo)
         memos.insert(memo, at: 0)
         saveIndex()
         return memo
     }
 
-    func update(_ id: Memo.ID, body: String) {
+    /// 本文を書き換える。書き出せなかったときは一覧の中身を変えずにエラーを投げる
+    func update(_ id: Memo.ID, body: String) throws {
         guard let i = memos.firstIndex(where: { $0.id == id }), memos[i].body != body else { return }
-        memos[i].body = body
-        memos[i].title = MemoText.title(of: body)
-        memos[i].updatedAt = Date()
-        write(memos[i])
+        var memo = memos[i]
+        memo.body = body
+        memo.title = MemoText.title(of: body)
+        memo.updatedAt = Date()
+        try write(memo)
+        memos[i] = memo
         saveIndex()
     }
 
@@ -114,7 +125,7 @@ final class IdeaStore: ObservableObject {
     }
 
     /// プレビューのチェックボックスを押したとき、その行の [ ] と [x] を入れ替える
-    func toggleTask(_ id: Memo.ID, line: Int) {
+    func toggleTask(_ id: Memo.ID, line: Int) throws {
         guard let memo = memos.first(where: { $0.id == id }) else { return }
         var lines = memo.body.components(separatedBy: "\n")
         guard lines.indices.contains(line) else { return }
@@ -124,13 +135,15 @@ final class IdeaStore: ObservableObject {
         } else if let r = l.range(of: #"\[[xX]\]"#, options: .regularExpression) {
             lines[line] = l.replacingCharacters(in: r, with: "[ ]")
         }
-        update(id, body: lines.joined(separator: "\n"))
+        try update(id, body: lines.joined(separator: "\n"))
     }
 
     // MARK: ファイル
 
-    private func write(_ memo: Memo) {
-        try? memo.body.write(to: url(of: memo), atomically: true, encoding: .utf8)
+    /// 本文を md に書き出す。notes/ が外で消されていても作り直してから書く
+    private func write(_ memo: Memo) throws {
+        try fm.createDirectory(at: notesURL, withIntermediateDirectories: true)
+        try memo.body.write(to: url(of: memo), atomically: true, encoding: .utf8)
     }
 
     private func loadIndex(_ url: URL? = nil) -> [Memo] {
@@ -141,6 +154,7 @@ final class IdeaStore: ObservableObject {
     }
 
     private func saveIndex() {
+        guard !legacyMigrationFailed else { return }
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
         e.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -230,7 +244,8 @@ final class IdeaStore: ObservableObject {
         reload()
     }
 
-    /// v0.1 の ideas.json（1ファイルに全部）から移す。元のファイルは legacy-backup/ に残す
+    /// v0.1 の ideas.json（1ファイルに全部）から移す。元のファイルは legacy-backup/ に残す。
+    /// 1件でも書き出せなければ、書いた分を消して ideas.json をそのまま残し、次の起動でやり直す
     private func migrateLegacy() {
         let legacy = rootURL.appendingPathComponent("ideas.json")
         guard fm.fileExists(atPath: legacy.path), !fm.fileExists(atPath: indexURL.path),
@@ -239,14 +254,23 @@ final class IdeaStore: ObservableObject {
         let d = JSONDecoder()
         d.dateDecodingStrategy = .iso8601
         let olds = (try? d.decode([Old].self, from: data)) ?? []
-        memos = olds.map { o in
-            let title = MemoText.title(of: o.text)
-            let m = Memo(id: o.id, file: uniqueFileName(date: o.createdAt, title: title), title: title,
-                         createdAt: o.createdAt, updatedAt: o.createdAt,
-                         body: o.text)
-            write(m)
-            return m
+        var migrated: [Memo] = []
+        do {
+            for o in olds {
+                let title = MemoText.title(of: o.text)
+                let m = Memo(id: o.id, file: uniqueFileName(date: o.createdAt, title: title), title: title,
+                             createdAt: o.createdAt, updatedAt: o.createdAt,
+                             body: o.text)
+                try write(m)
+                migrated.append(m)
+            }
+        } catch {
+            migrated.forEach { try? fm.removeItem(at: url(of: $0)) }
+            // index.json ができると次の起動で移し直さなくなるので、この起動の間は作らない
+            legacyMigrationFailed = true
+            return
         }
+        memos = migrated
         saveIndex()
         let backup = rootURL.appendingPathComponent("legacy-backup", isDirectory: true)
         try? fm.createDirectory(at: backup, withIntermediateDirectories: true)
