@@ -191,7 +191,7 @@ final class IdeaStore: ObservableObject {
 
     /// 保存先を newRoot に変え、今あるメモをすべて移す。
     /// 先に全件をコピーし、すべて成功してから元を消す（途中で失敗したらコピーを片付けて元のまま）。
-    /// 移動先にすでに IdeaMemo のメモがあれば、合わせて1つにする。
+    /// 移動先にすでに Idea Memo のメモがあれば、合わせて1つにする。
     func changeRoot(to newRoot: URL) throws {
         let newRoot = newRoot.standardizedFileURL
         let oldRoot = rootURL.standardizedFileURL

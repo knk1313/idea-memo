@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         buildMainMenu()
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "lightbulb", accessibilityDescription: "IdeaMemo")
+        statusItem.button?.image = NSImage(systemSymbolName: "lightbulb", accessibilityDescription: "Idea Memo")
         let menu = NSMenu()
         menu.addItem(item("メモする  (⌃⌥Space)", #selector(showPanel)))
         menu.addItem(item("メモ一覧", #selector(showList), "l"))
@@ -53,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let main = NSMenu()
 
         let app = NSMenu()
-        app.addItem(withTitle: "IdeaMemoを終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "Idea Memoを終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let file = NSMenu(title: "ファイル")
         file.addItem(item("新規メモ", #selector(showPanel), "n"))
