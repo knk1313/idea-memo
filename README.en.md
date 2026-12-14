@@ -1,10 +1,10 @@
-# IdeaMemo
+# Idea Memo
 
 [日本語](README.md) | English
 
 A menu bar memo app for macOS. Each memo is saved as its own Markdown file, so you can also read and edit your memos in any other editor.
 
-![The IdeaMemo input panel and memo list](https://github.com/user-attachments/assets/30623fb9-f542-4bd5-8541-1bcc2616b883)
+![The Idea Memo input panel and memo list](https://github.com/user-attachments/assets/30623fb9-f542-4bd5-8541-1bcc2616b883)
 
 > The app's interface is in Japanese. This README gives the Japanese label along with an English translation, for example 「メモ一覧」 (Memo list).
 
@@ -29,26 +29,26 @@ Run the following from the repository root:
 
 ```bash
 ./build.sh
-open IdeaMemo.app
+open "Idea Memo.app"
 ```
 
-`build.sh` makes a release build and creates `IdeaMemo.app`. Once it is running, a light bulb icon for IdeaMemo appears in the menu bar. The app does not appear in the Dock.
+`build.sh` makes a release build and creates `Idea Memo.app`. Once it is running, a light bulb icon for Idea Memo appears in the menu bar. The app does not appear in the Dock.
 
 To rebuild while the app is running, quit it first:
 
 ```bash
-pkill -f IdeaMemo.app/Contents/MacOS/IdeaMemo
+pkill -f "Idea Memo.app/Contents/MacOS/Idea Memo"
 ./build.sh
-open IdeaMemo.app
+open "Idea Memo.app"
 ```
 
-For everyday use, run with `--install`. This replaces `/Applications/IdeaMemo.app` with the new build and relaunches it. Use the same command again after changing the code.
+For everyday use, run with `--install`. This replaces `/Applications/Idea Memo.app` with the new build and relaunches it. Use the same command again after changing the code.
 
 ```bash
 ./build.sh --install
 ```
 
-To launch IdeaMemo automatically when you log in, add `/Applications/IdeaMemo.app` under System Settings → General → Login Items.
+To launch Idea Memo automatically when you log in, add `/Applications/Idea Memo.app` under System Settings → General → Login Items.
 
 The app is signed ad hoc by `build.sh`. That is enough to run a build you made yourself, but it is not notarized, so a copy downloaded from elsewhere will be blocked by Gatekeeper.
 
@@ -79,7 +79,7 @@ In the input panel and in the memo list's editor, Markdown is styled as you type
 
 ### Viewing, editing, and deleting memos
 
-Open the memo list by choosing 「メモ一覧」 (Memo list) from the IdeaMemo icon in the menu bar, or by pressing ⌘L.
+Open the memo list by choosing 「メモ一覧」 (Memo list) from the Idea Memo icon in the menu bar, or by pressing ⌘L.
 
 - Select a memo to see its Markdown preview. Clicking a checkbox also changes `[ ]` to `[x]` in the file
 - Press ⌘E to switch between preview and editing. Edits are saved automatically
@@ -89,10 +89,10 @@ Open the memo list by choosing 「メモ一覧」 (Memo list) from the IdeaMemo 
 
 ### Changing the storage folder
 
-Choose 「保存先を変更…」 (Change storage folder…) from the IdeaMemo icon in the menu bar, then pick a folder. You can also use 「変更…」 (Change…) at the bottom of the memo list's sidebar.
+Choose 「保存先を変更…」 (Change storage folder…) from the Idea Memo icon in the menu bar, then pick a folder. You can also use 「変更…」 (Change…) at the bottom of the memo list's sidebar.
 
 - All existing memos move to the new folder. Every file is copied before the originals are removed, so your memos stay in place if something fails partway
-- If the new folder already contains IdeaMemo memos, the two sets are merged
+- If the new folder already contains Idea Memo memos, the two sets are merged
 - The default storage folder is `~/Documents/IdeaMemo`
 
 ## Stored files
@@ -110,18 +110,18 @@ storage-folder/
 - `notes/`: the memo text. Each memo is one Markdown file, named after the time it was created
 - `index.json`: each memo's ID, file name, title, creation time, and last update time
 
-If you edit or add files in `notes/` with another editor, IdeaMemo reloads them the next time you open the memo list.
+If you edit or add files in `notes/` with another editor, Idea Memo reloads them the next time you open the memo list.
 
-If a file can't be written, IdeaMemo shows the error in red and keeps what you wrote. If saving fails when you leave a memo you were editing, your text is copied to the clipboard.
+If a file can't be written, Idea Memo shows the error in red and keeps what you wrote. If saving fails when you leave a memo you were editing, your text is copied to the clipboard.
 
 ## Tech stack and directory layout
 
-IdeaMemo is written in Swift and SwiftUI, and uses AppKit for the menu bar and windows. The global shortcut that opens the input panel is registered with Carbon's `RegisterEventHotKey`, which does not require Accessibility permission.
+Idea Memo is written in Swift and SwiftUI, and uses AppKit for the menu bar and windows. The global shortcut that opens the input panel is registered with Carbon's `RegisterEventHotKey`, which does not require Accessibility permission.
 
 ```text
 .
 ├── Package.swift
-├── build.sh                  # Builds IdeaMemo.app
+├── build.sh                  # Builds Idea Memo.app
 └── Sources/IdeaMemo/
     ├── main.swift            # App startup, menu bar item, menus, storage folder change
     ├── HotKey.swift          # Registers the global shortcut for the input panel

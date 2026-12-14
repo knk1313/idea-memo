@@ -1,4 +1,4 @@
-# IdeaMemo
+# Idea Memo
 
 日本語 | [English](README.en.md)
 
@@ -27,26 +27,26 @@
 
 ```bash
 ./build.sh
-open IdeaMemo.app
+open "Idea Memo.app"
 ```
 
-`build.sh`はリリースビルドをして、`IdeaMemo.app`を作る。起動すると、メニューバーに電球の形をしたIdeaMemoのアイコンが出る。Dockには出ない。
+`build.sh`はリリースビルドをして、`Idea Memo.app`を作る。起動すると、メニューバーに電球の形をしたIdea Memoのアイコンが出る。Dockには出ない。
 
 すでに起動しているアプリを作り直すときは、先に終了させる。
 
 ```bash
-pkill -f IdeaMemo.app/Contents/MacOS/IdeaMemo
+pkill -f "Idea Memo.app/Contents/MacOS/Idea Memo"
 ./build.sh
-open IdeaMemo.app
+open "Idea Memo.app"
 ```
 
-ふだん使いにするときは、`--install`を付けて実行する。ビルドした`IdeaMemo.app`を`/Applications`に入れ替え、起動し直す。コードを直した後も、同じコマンドで入れ替えられる。
+ふだん使いにするときは、`--install`を付けて実行する。ビルドした`Idea Memo.app`を`/Applications`に入れ替え、起動し直す。コードを直した後も、同じコマンドで入れ替えられる。
 
 ```bash
 ./build.sh --install
 ```
 
-ログインしたときに自動で起動したいときは、システム設定の「一般」→「ログイン項目」に`/Applications/IdeaMemo.app`を足す。
+ログインしたときに自動で起動したいときは、システム設定の「一般」→「ログイン項目」に`/Applications/Idea Memo.app`を足す。
 
 ## 使い方
 
@@ -75,7 +75,7 @@ open IdeaMemo.app
 
 ### メモ一覧で見る・直す・消す
 
-メニューバーにあるIdeaMemoのアイコンから「メモ一覧」を選ぶか、⌘Lを押すとメモ一覧が開く。
+メニューバーにあるIdea Memoのアイコンから「メモ一覧」を選ぶか、⌘Lを押すとメモ一覧が開く。
 
 - メモを選ぶと、Markdownのプレビューが出る。チェックボックスを押すと、ファイルの中身も`[x]`に変わる
 - ⌘Eで、プレビューと編集を切り替える。編集した内容は自動で保存する
@@ -85,10 +85,10 @@ open IdeaMemo.app
 
 ### 保存先を変える
 
-メニューバーにあるIdeaMemoのアイコンから「保存先を変更…」を選び、フォルダーを選ぶ。メモ一覧の左下にある「変更…」からも選べる。
+メニューバーにあるIdea Memoのアイコンから「保存先を変更…」を選び、フォルダーを選ぶ。メモ一覧の左下にある「変更…」からも選べる。
 
 - 既存のメモは、すべて新しいフォルダーに移る。全件をコピーできてから元を消すので、途中で失敗しても元のメモは残る
-- 移動先にすでにIdeaMemoのメモがあるときは、両方を合わせる
+- 移動先にすでにIdea Memoのメモがあるときは、両方を合わせる
 - 既定の保存先は`~/Documents/IdeaMemo`である
 
 ## 保存するファイル
@@ -117,7 +117,7 @@ SwiftとSwiftUIで書き、メニューバーとウィンドウの扱いにはAp
 ```text
 .
 ├── Package.swift
-├── build.sh                  # IdeaMemo.app を作る
+├── build.sh                  # Idea Memo.app を作る
 └── Sources/IdeaMemo/
     ├── main.swift            # アプリの起動、メニューバー、メニュー、保存先の変更
     ├── HotKey.swift          # どこからでも入力欄を開くキーの登録

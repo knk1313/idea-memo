@@ -19,11 +19,11 @@
 | --- | --- |
 | ビルド（型の検査を含む） | `swift build` |
 | テスト | `swift test` |
-| アプリ（`IdeaMemo.app`）を作る | `./build.sh` |
-| 起動 | `open IdeaMemo.app` |
+| アプリ（`Idea Memo.app`）を作る | `./build.sh` |
+| 起動 | `open "Idea Memo.app"` |
 | `/Applications`に入れ替えて起動し直す | `./build.sh --install` |
 
-動いているアプリを作り直すときは、先に`pkill -f IdeaMemo.app/Contents/MacOS/IdeaMemo`で終了させてから`./build.sh`を実行する。`--install`は終了から起動し直しまでをまとめて行う。利用者がふだん使っている`/Applications/IdeaMemo.app`を置き換えるので、頼まれたときだけ使う。
+動いているアプリを作り直すときは、先に`pkill -f "Idea Memo.app/Contents/MacOS/Idea Memo"`で終了させてから`./build.sh`を実行する。`--install`は終了から起動し直しまでをまとめて行う。利用者がふだん使っている`/Applications/Idea Memo.app`を置き換えるので、頼まれたときだけ使う。
 
 アプリはメモを利用者が選んだフォルダー（既定は`~/Documents/IdeaMemo`）に保存する。`memo/`はその保存先にした利用者のデータなので、読み書きしない。
 
