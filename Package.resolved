@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/knk1313/mac-settings-ui",
       "state" : {
-        "revision" : "960930c40578b56621fc5559367759208e1eeb0d",
-        "version" : "0.1.1"
+        "revision" : "a743dc5a87ccc79db4ea1e7022a755612bb1847e",
+        "version" : "0.2.0"
       }
     }
   ],
