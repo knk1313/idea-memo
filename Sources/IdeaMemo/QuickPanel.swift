@@ -141,7 +141,7 @@ struct QuickInputView: View {
         .padding(18)
         .frame(width: 640)
         .fixedSize(horizontal: false, vertical: true)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .floatingPanelBackground()
         .onReceive(NotificationCenter.default.publisher(for: .quickPanelWillShow)) { _ in
             savedFlash = false
             saveError = nil
