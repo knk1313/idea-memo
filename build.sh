@@ -10,6 +10,9 @@ APP="$NAME.app"
 rm -rf "$APP" IdeaMemo.app
 mkdir -p "$APP/Contents/MacOS"
 cp .build/release/IdeaMemo "$APP/Contents/MacOS/$NAME"
+# swift build はSDKの版に最低動作環境の版を書くため、ボタンやスイッチが古いmacOSの見た目になる。使ったSDKの版に直す
+MIN_OS="$(vtool -show-build "$APP/Contents/MacOS/$NAME" | awk '$1 == "minos" { print $2; exit }')"
+vtool -set-build-version macos "$MIN_OS" "$(xcrun --sdk macosx --show-sdk-version)" -replace -output "$APP/Contents/MacOS/$NAME" "$APP/Contents/MacOS/$NAME"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
