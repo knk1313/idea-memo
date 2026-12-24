@@ -76,6 +76,19 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.memos.first?.body, "- [ ] やること")
     }
 
+    func testToggleTaskChangesOnlyTheMarkAtTheStartOfTheLine() throws {
+        let store = IdeaStore(root: root)
+        let memo = try XCTUnwrap(try store.add("- [x] 記法 [ ] を試す\n  * [ ] 配列 a[x] を直す"))
+
+        try store.toggleTask(memo.id, line: 0)
+        try store.toggleTask(memo.id, line: 1)
+        XCTAssertEqual(store.memos.first?.body, "- [ ] 記法 [ ] を試す\n  * [x] 配列 a[x] を直す")
+
+        try store.toggleTask(memo.id, line: 0)
+        try store.toggleTask(memo.id, line: 1)
+        XCTAssertEqual(store.memos.first?.body, "- [x] 記法 [ ] を試す\n  * [ ] 配列 a[x] を直す")
+    }
+
     func testLegacyMigrationIsRetriedAfterWriteFails() throws {
         let legacy = root.appendingPathComponent("ideas.json")
         try Data(#"[{"id":"\#(UUID().uuidString)","text":"昔のメモ","createdAt":"2025-01-01T00:00:00Z"}]"#.utf8)

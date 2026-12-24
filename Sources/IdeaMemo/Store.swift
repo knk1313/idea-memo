@@ -130,11 +130,10 @@ final class IdeaStore: ObservableObject {
         var lines = memo.body.components(separatedBy: "\n")
         guard lines.indices.contains(line) else { return }
         let l = lines[line]
-        if let r = l.range(of: "[ ]") {
-            lines[line] = l.replacingCharacters(in: r, with: "[x]")
-        } else if let r = l.range(of: #"\[[xX]\]"#, options: .regularExpression) {
-            lines[line] = l.replacingCharacters(in: r, with: "[ ]")
-        }
+        // 本文の中の [ ] や [x] に触らないよう、行頭の印だけを見る
+        guard let mark = l.range(of: #"^\s*[-*+]\s+\[[ xX]\]"#, options: .regularExpression) else { return }
+        let box = l.index(mark.upperBound, offsetBy: -2)
+        lines[line] = l.replacingCharacters(in: box...box, with: l[box] == " " ? "x" : " ")
         try update(id, body: lines.joined(separator: "\n"))
     }
 
