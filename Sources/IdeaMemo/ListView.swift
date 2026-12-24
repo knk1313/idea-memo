@@ -174,12 +174,22 @@ private struct MemoRow: View {
     }
 }
 
+enum MemoDraft {
+    /// ファイルの本文が old から new に変わったあとに、編集欄に出す文を返す。
+    /// 編集欄に保存前の変更がなければ new に合わせ、あれば書いた文を残す
+    static func merged(draft: String, old: String, new: String, editing: Bool) -> String {
+        !editing || draft == old ? new : draft
+    }
+}
+
 private struct MemoDetailView: View {
     @ObservedObject var store: IdeaStore
     let memo: Memo
     @Binding var editing: Bool
     var onDelete: () -> Void
     @State private var draft = ""
+    /// ほかのエディタでの変更を編集欄に入れるたびに変え、入力欄を取り消しの履歴ごと作り直す
+    @State private var editorRevision = 0
     @State private var saveTask: Task<Void, Never>?
     /// 保存できなかったときの理由。出ている間、編集中の文は draft に残っている
     @State private var saveError: String?
@@ -219,6 +229,7 @@ private struct MemoDetailView: View {
 
             if editing {
                 MemoTextView(text: $draft, font: .systemFont(ofSize: 15), focusToken: 1)
+                    .id(editorRevision)
                     .frame(maxWidth: 760)
                     .padding(.horizontal, 20).padding(.vertical, 14)
                     .onChange(of: draft) { scheduleSave() }
@@ -250,7 +261,12 @@ private struct MemoDetailView: View {
             }
         }
         .onAppear { draft = memo.body }
-        .onChange(of: memo.body) { if !editing { draft = memo.body } }
+        .onChange(of: memo.body) { old, new in
+            let merged = MemoDraft.merged(draft: draft, old: old, new: new, editing: editing)
+            guard merged != draft else { return }
+            draft = merged
+            editorRevision += 1
+        }
         .onChange(of: editing) { if !editing { saveNow() } }
         .onDisappear(perform: saveOnLeave)
     }
