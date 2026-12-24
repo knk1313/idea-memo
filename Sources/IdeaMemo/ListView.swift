@@ -1,6 +1,21 @@
 import SwiftUI
 import MacSettingsUI
 
+enum MemoFilter {
+    /// 本文に検索の語を含むメモ
+    static func matching(_ memos: [Memo], query: String) -> [Memo] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return memos }
+        return memos.filter { $0.body.localizedCaseInsensitiveContains(q) }
+    }
+
+    /// 一覧に並べるメモ。編集中のメモは、本文から検索の語を消しても外さない
+    static func listed(_ memos: [Memo], query: String, editing id: Memo.ID?) -> [Memo] {
+        let hits = Set(matching(memos, query: query).map(\.id))
+        return memos.filter { hits.contains($0.id) || $0.id == id }
+    }
+}
+
 struct IdeaListView: View {
     @ObservedObject var store: IdeaStore
     @State private var query = ""
@@ -11,10 +26,10 @@ struct IdeaListView: View {
     /// 削除の確認待ちのメモ
     @State private var pendingDelete: [Memo] = []
 
-    private var filtered: [Memo] {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return store.memos }
-        return store.memos.filter { $0.body.localizedCaseInsensitiveContains(q) }
+    private var filtered: [Memo] { MemoFilter.matching(store.memos, query: query) }
+
+    private var listed: [Memo] {
+        MemoFilter.listed(store.memos, query: query, editing: editing ? selection : nil)
     }
 
     private var deleteTitle: String {
@@ -28,7 +43,7 @@ struct IdeaListView: View {
             VStack(spacing: 0) {
                 SearchField(placeholder: "検索", text: $query)
                     .padding(10)
-                List(filtered, selection: $selection) { memo in
+                List(listed, selection: $selection) { memo in
                     MemoRow(memo: memo, isChecked: checked.contains(memo.id)) {
                         if checked.contains(memo.id) { checked.remove(memo.id) } else { checked.insert(memo.id) }
                     }
@@ -91,12 +106,12 @@ struct IdeaListView: View {
             .frame(minWidth: 400, maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(minWidth: 700, minHeight: 480)
-        .onAppear(perform: fixSelection)
+        .onAppear { fixSelection(in: filtered) }
         .onChange(of: store.memos) {
             checked.formIntersection(store.memos.map(\.id))
-            fixSelection()
+            fixSelection(in: listed)
         }
-        .onChange(of: query) { fixSelection() }
+        .onChange(of: query) { fixSelection(in: filtered) }
         .onReceive(NotificationCenter.default.publisher(for: .toggleEditMode)) { _ in
             if selection != nil { editing.toggle() }
         }
@@ -128,9 +143,9 @@ struct IdeaListView: View {
         url.path.replacingOccurrences(of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~")
     }
 
-    private func fixSelection() {
-        if selection == nil || !filtered.contains(where: { $0.id == selection }) {
-            selection = filtered.first?.id
+    private func fixSelection(in memos: [Memo]) {
+        if selection == nil || !memos.contains(where: { $0.id == selection }) {
+            selection = memos.first?.id
         }
     }
 }
