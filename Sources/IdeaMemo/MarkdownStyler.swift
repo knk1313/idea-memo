@@ -52,7 +52,11 @@ enum MarkdownStyler {
             let lr = ns.lineRange(for: NSRange(location: loc, length: 0))
             loc = NSMaxRange(lr)
             let line = ns.substring(with: lr)
-            if line.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
+            // コードブロックの始まりと終わりの見分け方は、プレビュー（MarkdownParser.parse）とそろえる
+            let isFence = inCode
+                ? line.trimmingCharacters(in: .whitespaces).hasPrefix("```")
+                : MarkdownParser.fenceLanguage(line) != nil
+            if isFence {
                 inCode.toggle()
                 storage.addAttributes([.font: mono, .foregroundColor: dim], range: lr)
                 continue

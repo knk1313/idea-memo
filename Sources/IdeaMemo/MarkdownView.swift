@@ -29,7 +29,7 @@ enum MarkdownParser {
                 } else { c.lines.append(line); code = c }
                 continue
             }
-            if t.hasPrefix("```") { flush(); code = (String(t.dropFirst(3)).trimmingCharacters(in: .whitespaces), []); continue }
+            if let lang = fenceLanguage(t) { flush(); code = (lang, []); continue }
             if t.isEmpty { flush(); continue }
             if let m = groups(#"^(#{1,6})\s+(.*)$"#, t) { flush(); blocks.append(.heading(level: m[1].count, text: m[2])); continue }
             if t.range(of: #"^([-*_])(\s*\1){2,}$"#, options: .regularExpression) != nil { flush(); blocks.append(.rule); continue }
@@ -53,6 +53,15 @@ enum MarkdownParser {
         if let c = code { blocks.append(.code(lang: c.lang, text: c.lines.joined(separator: "\n"))) }
         flush()
         return blocks
+    }
+
+    /// コードブロックを始める行（```）なら、その後ろに書いた言語の名前を返す。
+    /// 「```npm test```」のように同じ行で閉じた書き方は、コードブロックを始めず、行内のコードとして扱う
+    static func fenceLanguage(_ line: String) -> String? {
+        let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard t.hasPrefix("```") else { return nil }
+        let info = t.drop(while: { $0 == "`" })
+        return info.contains("`") ? nil : info.trimmingCharacters(in: .whitespaces)
     }
 
     private static func groups(_ pattern: String, _ s: String) -> [String]? {
