@@ -39,11 +39,14 @@ final class IdeaStore: ObservableObject {
     var indexURL: URL { rootURL.appendingPathComponent("index.json") }
 
     private let fm = FileManager.default
+    private let trash: (URL) throws -> Void
     /// ideas.json から移しきれなかった起動では、index.json を書かない
     private var legacyMigrationFailed = false
 
-    /// root を渡すと、記録してある保存先の代わりにそこを使う（テスト用）
-    init(root: URL? = nil) {
+    /// root を渡すと、記録してある保存先の代わりにそこを使う。trash はファイルをゴミ箱へ移す処理（どちらもテスト用）
+    init(root: URL? = nil,
+         trash: @escaping (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }) {
+        self.trash = trash
         if let root {
             rootURL = root
         } else if let p = UserDefaults.standard.string(forKey: Self.rootKey) {
@@ -115,13 +118,25 @@ final class IdeaStore: ObservableObject {
         saveIndex()
     }
 
-    /// ゴミ箱へ移す（Finder から戻せる）
-    func delete(_ ids: Set<Memo.ID>) {
+    /// ゴミ箱へ移す（Finder から戻せる）。移せなかったメモは一覧に残し、残りを移してからエラーを投げる
+    func delete(_ ids: Set<Memo.ID>) throws {
+        var deleted = Set<Memo.ID>()
+        var failure: Error?
         for m in memos where ids.contains(m.id) {
-            try? fm.trashItem(at: url(of: m), resultingItemURL: nil)
+            do {
+                try trash(url(of: m))
+            } catch {
+                // 外で先に消されていたファイルは、消せたものとして扱う
+                if fm.fileExists(atPath: url(of: m).path) {
+                    failure = error
+                    continue
+                }
+            }
+            deleted.insert(m.id)
         }
-        memos.removeAll { ids.contains($0.id) }
+        memos.removeAll { deleted.contains($0.id) }
         saveIndex()
+        if let failure { throw failure }
     }
 
     /// プレビューのチェックボックスを押したとき、その行の [ ] と [x] を入れ替える
