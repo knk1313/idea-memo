@@ -14,10 +14,11 @@ struct Memo: Identifiable, Codable, Hashable {
 
 enum MemoText {
     static func title(of text: String) -> String {
-        // 記号を取ったあとに文字が残る最初の行をタイトルにする（"#" だけの行は飛ばす）
+        // 記号を取ったあとに文字が残る最初の行をタイトルにする（"#" だけの行は飛ばす）。
+        // 箇条書きの記号と番号は、後ろに空白があるときだけ取る（「3.5万円」や「-5度」の数字を欠けさせない）
         var t = text.split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces)
-                .replacingOccurrences(of: #"^(#+|[-*+](\s+\[[ xX]\])?|\d+[.)]|>)\s*"#,
+                .replacingOccurrences(of: #"^(#+\s*|>\s*|[-*+]\s+\[[ xX]\]\s*|([-*+]|\d+[.)])(\s+|$))"#,
                                       with: "", options: .regularExpression) }
             .first { !$0.isEmpty } ?? ""
         if t.count > 40 { t = String(t.prefix(40)) + "…" }
