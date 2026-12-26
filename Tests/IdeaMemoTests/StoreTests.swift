@@ -89,6 +89,31 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.memos.first?.body, "- [x] 記法 [ ] を試す\n  * [ ] 配列 a[x] を直す")
     }
 
+    func testDeleteKeepsMemoThatCouldNotBeMovedToTrash() throws {
+        var locked = Set<String>()
+        let store = IdeaStore(root: root, trash: { file in
+            if locked.contains(file.lastPathComponent) { throw CocoaError(.featureUnsupported) }
+            try FileManager.default.removeItem(at: file)
+        })
+        let kept = try XCTUnwrap(try store.add("ゴミ箱に移せないメモ"))
+        let gone = try XCTUnwrap(try store.add("消せるメモ"))
+        locked = [kept.file]
+
+        XCTAssertThrowsError(try store.delete([kept.id, gone.id]))
+        XCTAssertEqual(store.memos.map(\.id), [kept.id])
+        store.reload()
+        XCTAssertEqual(store.memos.map(\.id), [kept.id])
+    }
+
+    func testDeleteAcceptsMemoAlreadyRemovedOutside() throws {
+        let store = IdeaStore(root: root)
+        let memo = try XCTUnwrap(try store.add("Finder で先に消したメモ"))
+        try fm.removeItem(at: store.url(of: memo))
+
+        XCTAssertNoThrow(try store.delete([memo.id]))
+        XCTAssertTrue(store.memos.isEmpty)
+    }
+
     func testLegacyMigrationIsRetriedAfterWriteFails() throws {
         let legacy = root.appendingPathComponent("ideas.json")
         try Data(#"[{"id":"\#(UUID().uuidString)","text":"昔のメモ","createdAt":"2025-01-01T00:00:00Z"}]"#.utf8)

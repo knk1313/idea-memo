@@ -120,8 +120,7 @@ struct IdeaListView: View {
                                                  set: { if !$0 { pendingDelete = [] } })) {
             Button("ゴミ箱に移動", role: .destructive) {
                 editing = false
-                store.delete(Set(pendingDelete.map(\.id)))
-                pendingDelete = []
+                deletePending()
             }
             Button("キャンセル", role: .cancel) { pendingDelete = [] }
         } message: {
@@ -135,6 +134,24 @@ struct IdeaListView: View {
             pendingDelete = store.memos.filter { checked.contains($0.id) }
         } else if let m = store.memos.first(where: { $0.id == selection }) {
             pendingDelete = [m]
+        }
+    }
+
+    /// 確認した分をゴミ箱へ移す。移せなかったメモは一覧に残るので、理由を知らせる
+    private func deletePending() {
+        let ids = Set(pendingDelete.map(\.id))
+        pendingDelete = []
+        do {
+            try store.delete(ids)
+        } catch {
+            let message = error.localizedDescription
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.alertStyle = .warning
+                alert.messageText = "ゴミ箱に移せないメモがありました"
+                alert.informativeText = message + "\n移せなかったメモは、一覧に残しています。"
+                alert.runModal()
+            }
         }
     }
 

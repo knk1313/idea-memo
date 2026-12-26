@@ -85,7 +85,7 @@ Open the memo list by choosing 「メモ一覧」 (Memo list) from the Idea Memo
 - Press ⌘E to switch between preview and editing. Edits are saved automatically
 - Type in the search field to show only memos whose text contains that word
 - Click the select button on each memo you want, then click 「削除」 (Delete) to delete them all at once. The Delete key works too
-- Deleted memo files go to the Trash, so you can restore them from the Finder
+- Deleted memo files go to the Trash, so you can restore them from the Finder. If a memo cannot be moved to the Trash, the app tells you why and keeps it in the list
 
 ### Changing the storage folder
 
